@@ -285,9 +285,17 @@ MN_EXPORT void infcHeapCheck(const char *msg)
 //	SYNOPSIS:
 MN_EXPORT void MN_DECL infcFileNameA(char *fname, long len)
 {
-	Dl_info dl_info;
-    dladdr((void *)infcFileNameA, &dl_info);
-    strncpy(fname, dl_info.dli_fname, len);
+    if (fname == nullptr || len <= 0)
+        return;
+
+    fname[0] = '\0';
+    Dl_info dl_info = {};
+    if (dladdr((void *)infcFileNameA, &dl_info) == 0 || dl_info.dli_fname == nullptr)
+        return;
+
+    const int written = snprintf(fname, static_cast<size_t>(len), "%s", dl_info.dli_fname);
+    if (written < 0 || written >= len)
+        fname[0] = '\0';
 }
 //																			 *
 //****************************************************************************
@@ -309,7 +317,7 @@ MN_EXPORT cnErrCode MN_DECL infcGetHubPorts(std::vector<std::string> &comHubPort
 	comHubPorts.clear();
 	FILE *pfd = popen( "ls /dev/ttyXRUSB*", "r" );
 
-    if ( pfd <= 0 )
+    if ( pfd == nullptr )
     {
       throw std::runtime_error( "Command or process could not be executed." );
     }
@@ -318,7 +326,7 @@ MN_EXPORT cnErrCode MN_DECL infcGetHubPorts(std::vector<std::string> &comHubPort
     {
       char buf[ 1024 ] = {0};
 
-      if ( fgets(buf, sizeof(buf), pfd) > 0 )
+      if ( fgets(buf, sizeof(buf), pfd) != nullptr )
       {
         std::string str(buf);
         // TODO: check the VID/PID of the device using udevadm/libudev to
@@ -445,10 +453,16 @@ _controllerSpec::_controllerSpec(const char * name, netRates rate) {
 **/
 //      SYNOPSIS:
 ErrCodeStr::ErrCodeStr() {
-	char pathLoc[MAX_PATH];
-	infcFileNameA(pathLoc, sizeof(pathLoc));
-	dirname(pathLoc);
-	strncat(pathLoc, LNK_ACCESS_XML_ERR_TXT, sizeof(pathLoc));
+    char modulePath[MAX_PATH] = {};
+    infcFileNameA(modulePath, sizeof(modulePath));
+    if (modulePath[0] == '\0')
+        return;
+
+    char pathLoc[MAX_PATH] = {};
+    const int written = snprintf(pathLoc, sizeof(pathLoc), "%s%s",
+                                 dirname(modulePath), LNK_ACCESS_XML_ERR_TXT);
+    if (written < 0 || static_cast<size_t>(written) >= sizeof(pathLoc))
+        return;
 	//fprintf(stderr, "In ErrCodeStr constructor err XML=%s\n", pathLoc);
 	this->load(pathLoc);
 }

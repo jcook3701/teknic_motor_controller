@@ -1,0 +1,122 @@
+# cla.yml for teknic_motor_controller
+#
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
+# SPDX-License-Identifier: MIT
+---
+name: "CLA Assistant"
+on:
+  issue_comment:
+    types: [created]
+  pull_request_target:
+    types: [
+      opened,
+      closed,
+      reopened,
+      synchronize
+    ]
+
+# explicitly configure permissions, in case your GITHUB_TOKEN
+# workflow permissions are set to read-only in repository settings
+permissions:
+  actions: write
+  contents: write # this can be 'read' if the signatures are in remote repository
+  pull-requests: write
+  issues: write
+  statuses: write
+
+concurrency:
+  group: cla-signatures
+  cancel-in-progress: false
+
+jobs:
+  CLAAssistant:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: >-
+      (github.event_name == 'issue_comment' &&
+      github.event.issue.pull_request != null &&
+      (github.event.comment.body == 'recheck' ||
+      github.event.comment.body ==
+      'I have read the teknic_motor_controller CLA v2.0 and I hereby sign the CLA')) ||
+      (github.event_name == 'pull_request_target' &&
+      (github.event.action != 'closed' || github.event.pull_request.merged == true))
+    steps:
+      - name: Verify versioned agreement is published
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AGREEMENT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          actual=$(gh api --method GET "repos/$GITHUB_REPOSITORY/contents/cla/v2/agreement.md" \
+            -f ref="$AGREEMENT_BRANCH" --jq .sha)
+          if [[ "$actual" != "e6cb1e845ccb09f1a82f1e63b7e797f71fcaebb4" ]]; then
+            echo "CLA V2 agreement is not the reviewed version." >&2
+            exit 1
+          fi
+      - name: Validate contributor coverage
+        if: github.event.action != 'closed'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
+          endpoint="repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER"
+          count=$(gh api "$endpoint" --jq .commits)
+          if [[ ! "$count" =~ ^[1-9][0-9]*$ ]] || (( count > 100 )); then
+            echo "CLA verification requires a pull request with 1 to 100 commits." >&2
+            exit 1
+          fi
+          commits=$(gh api "$endpoint/commits" -f per_page=100 --method GET)
+          if ! jq -e --argjson count "$count" \
+            'type == "array" and length == $count and
+            all(.[]; .author != null and
+            (.author.id | type == "number") and
+            (.author.login | type == "string" and length > 0))' \
+            <<< "$commits" >/dev/null; then
+            echo "Every commit must have an associated GitHub author; no contributor may be omitted." >&2
+            exit 1
+          fi
+      - name: Initialize signature storage if missing
+        if: github.event.action != 'closed'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SIGNATURE_BRANCH: "cla-signatures"
+          SIGNATURE_PATH: "cla/v2/signatures.json"
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/contents/$SIGNATURE_PATH"
+          if result=$(gh api --method GET "$endpoint" -f ref="$SIGNATURE_BRANCH" --silent 2>&1); then
+            exit 0
+          fi
+          if [[ "$result" != *"HTTP 404"* ]]; then
+            printf '%s\n' "$result" >&2
+            exit 1
+          fi
+          content=$(printf '%s\n' '{"signedContributors":[]}' | base64 -w 0)
+          # The absence of a file SHA ensures this request cannot overwrite a record.
+          if ! gh api --method PUT "$endpoint" \
+            -f branch="$SIGNATURE_BRANCH" \
+            -f message="chore: initialize contribution signature storage" \
+            -f content="$content" --silent; then
+            # Another run may have initialized storage in the meantime.
+            gh api --method GET "$endpoint" -f ref="$SIGNATURE_BRANCH" --silent
+          fi
+      - name: "CLA Assistant"
+        uses: contributor-license/cla-action@2e483ec09841118c52af4716e8875eb9832d1dd2 # v1.0.1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          # New agreement versions require separate signature records.
+          path-to-signatures: "cla/v2/signatures.json"
+          path-to-document: "https://github.com/${{ github.repository }}/blob/\
+${{ github.event.repository.default_branch }}/cla/v2/agreement.md"
+          # This branch must allow signature commits from GITHUB_TOKEN.
+          branch: "cla-signatures"
+          # Exact account names only; do not exempt arbitrary usernames containing "bot".
+          allowlist: "jcook3701,github-actions[bot],dependabot[bot]"
+          custom-pr-sign-comment: "I have read the teknic_motor_controller CLA v2.0 and I hereby sign the CLA"
+          create-file-commit-message: "chore(CLA): Create signature records."
+          signed-commit-message: "chore(CLA): $contributorName has signed the CLA."
+          lock-pullrequest-aftermerge: true
+          use-dco-flag: false

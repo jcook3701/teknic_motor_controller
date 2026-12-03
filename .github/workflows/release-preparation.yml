@@ -1,0 +1,64 @@
+# release-preparation.yml for teknic_motor_controller
+#
+# SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
+# SPDX-License-Identifier: MIT
+
+---
+name: Release Preparation
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: "Verified published baseline commit (optional)"
+        type: string
+        required: false
+      published_version:
+        description: "Verified published version (required with baseline)"
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-preparation-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      RELEASE_BASELINE: ${{ inputs.baseline }}
+      PUBLISHED_VERSION: ${{ inputs.published_version }}
+    steps:
+      - name: Checkout exact production commit
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Set artifact directory
+        run: echo "RELEASE_OUTPUT=$RUNNER_TEMP/release-artifacts" >> "$GITHUB_ENV"
+      - name: Verify snapshot and package source
+        run: make package-source
+      - name: Calculate release plan
+        if: env.RELEASE_BASELINE != '' || env.PUBLISHED_VERSION != ''
+        run: make release-plan > "$RELEASE_OUTPUT/plan.json"
+      - name: Verify source checksum
+        working-directory: ${{ env.RELEASE_OUTPUT }}
+        run: |
+          sha256sum -c SHA256SUMS
+          sha256sum release.json
+      - name: Preserve production candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-candidate-${{ github.sha }}
+          path: ${{ env.RELEASE_OUTPUT }}
+          if-no-files-found: error
