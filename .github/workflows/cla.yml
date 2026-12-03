@@ -114,7 +114,7 @@ ${{ github.event.repository.default_branch }}/cla/v2/agreement.md"
           # This branch must allow signature commits from GITHUB_TOKEN.
           branch: "cla-signatures"
           # Exact account names only; do not exempt arbitrary usernames containing "bot".
-          allowlist: "jcook3701,github-actions[bot],dependabot[bot]"
+          allowlist: "jcook3701,cookscodeinc-bot,github-actions[bot],dependabot[bot]"
           custom-pr-sign-comment: "I have read the teknic_motor_controller CLA v2.0 and I hereby sign the CLA"
           create-file-commit-message: "chore(CLA): Create signature records."
           signed-commit-message: "chore(CLA): $contributorName has signed the CLA."
