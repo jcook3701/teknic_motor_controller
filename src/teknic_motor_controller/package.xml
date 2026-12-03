@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>teknic_motor_controller</name>
+  <version>1.0.0</version>
+  <description>ROS 2 interface for the Teknic motor controller.</description>
+  <maintainer email="jcook3701+github@gmail.com">Jared W. Cook</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>geometry_msgs</depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>teleop_twist_keyboard</exec_depend>
+  <url type="repository">https://github.com/jcook3701/teknic_motor_controller</url>
+  <test_depend>ament_cmake_gtest</test_depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,0 +1,39 @@
+---
+default_install_hook_types: [pre-commit, commit-msg]
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: end-of-file-fixer
+        files: '^(\.github/|cla/|scripts/release_|README\.md|LICENSE\.md|Makefile|pyproject\.toml|cspell\.json|\.yamllint|\.pre-commit-config\.yaml|src/teknic_motor_controller/(CMakeLists\.txt|package\.xml|launch/|test/|config/controller\.yaml|src/trash_bot_motor_controller/(controller_config\.h|trash_bot_motor_controller\.cpp)))'
+      - id: trailing-whitespace
+        files: '^(\.github/|cla/|scripts/release_|README\.md|LICENSE\.md|Makefile|pyproject\.toml|cspell\.json|\.yamllint|\.pre-commit-config\.yaml|src/teknic_motor_controller/(CMakeLists\.txt|package\.xml|launch/|test/|config/controller\.yaml|src/trash_bot_motor_controller/(controller_config\.h|trash_bot_motor_controller\.cpp)))'
+      - id: mixed-line-ending
+        files: '^(\.github/|cla/|scripts/release_|README\.md|LICENSE\.md|Makefile|pyproject\.toml|cspell\.json|\.yamllint|\.pre-commit-config\.yaml|src/teknic_motor_controller/(CMakeLists\.txt|package\.xml|launch/|test/|config/controller\.yaml|src/trash_bot_motor_controller/(controller_config\.h|trash_bot_motor_controller\.cpp)))'
+        args: [--fix=lf]
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: detect-private-key
+      - id: check-case-conflict
+      - id: check-added-large-files
+      - id: check-symlinks
+  - repo: https://github.com/psf/black
+    rev: 26.10.1
+    hooks:
+      - id: black
+        files: '^(scripts/release_.*\.py|src/teknic_motor_controller/launch/.*\.py)$'
+  - repo: https://github.com/streetsidesoftware/cspell-cli
+    rev: v10.5.0
+    hooks:
+      - id: cspell
+        stages: [commit-msg]
+        entry: >-
+          bash -c 'exec cspell-cli --config ./cspell.json --no-gitignore
+          --must-find-files stdin://commit-message.txt < "$1"' --
+        args: []
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.5.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
