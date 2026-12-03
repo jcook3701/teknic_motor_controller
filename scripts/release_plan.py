@@ -1,7 +1,7 @@
 # release_plan.py for teknic_motor_controller
 #
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 """Calculate a release plan without changing files, tags, branches or remotes."""
 

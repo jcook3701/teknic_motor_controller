@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 #ifndef TEKNIC_CONTROLLER_CONFIG_H
 #define TEKNIC_CONTROLLER_CONFIG_H
 

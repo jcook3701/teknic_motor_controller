@@ -1,7 +1,7 @@
 # release_prepare.py for teknic_motor_controller
 #
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: GPL-3.0-or-later
 
 """Prepare a reviewed version patch without modifying the repository."""
 
