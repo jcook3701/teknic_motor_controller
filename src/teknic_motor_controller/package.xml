@@ -4,7 +4,7 @@
   <version>1.0.0</version>
   <description>ROS 2 interface for the Teknic motor controller.</description>
   <maintainer email="jcook3701+github@gmail.com">Jared W. Cook</maintainer>
-  <license>MIT</license>
+  <license>GPL-3.0-or-later</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
   <depend>rclcpp</depend>
   <depend>geometry_msgs</depend>

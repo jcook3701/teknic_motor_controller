@@ -1,7 +1,7 @@
 # cla.yml for teknic_motor_controller
 #
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: GPL-3.0-or-later
 ---
 name: "CLA Assistant"
 on:
@@ -37,7 +37,7 @@ jobs:
       github.event.issue.pull_request != null &&
       (github.event.comment.body == 'recheck' ||
       github.event.comment.body ==
-      'I have read the teknic_motor_controller CLA v2.0 and I hereby sign the CLA')) ||
+      'I have read the teknic_motor_controller CLA v3.0 and I hereby sign the CLA')) ||
       (github.event_name == 'pull_request_target' &&
       (github.event.action != 'closed' || github.event.pull_request.merged == true))
     steps:
@@ -47,10 +47,10 @@ jobs:
           AGREEMENT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
-          actual=$(gh api --method GET "repos/$GITHUB_REPOSITORY/contents/cla/v2/agreement.md" \
+          actual=$(gh api --method GET "repos/$GITHUB_REPOSITORY/contents/cla/v3/agreement.md" \
             -f ref="$AGREEMENT_BRANCH" --jq .sha)
-          if [[ "$actual" != "e6cb1e845ccb09f1a82f1e63b7e797f71fcaebb4" ]]; then
-            echo "CLA V2 agreement is not the reviewed version." >&2
+          if [[ "$actual" != "61c7afc5c5e5bd8e664c2b94812494dfd9d2b067" ]]; then
+            echo "CLA V3 agreement is not the reviewed version." >&2
             exit 1
           fi
       - name: Validate contributor coverage
@@ -82,7 +82,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SIGNATURE_BRANCH: "cla-signatures"
-          SIGNATURE_PATH: "cla/v2/signatures.json"
+          SIGNATURE_PATH: "cla/v3/signatures.json"
         run: |
           set -euo pipefail
           endpoint="repos/$GITHUB_REPOSITORY/contents/$SIGNATURE_PATH"
@@ -108,14 +108,14 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           # New agreement versions require separate signature records.
-          path-to-signatures: "cla/v2/signatures.json"
+          path-to-signatures: "cla/v3/signatures.json"
           path-to-document: "https://github.com/${{ github.repository }}/blob/\
-${{ github.event.repository.default_branch }}/cla/v2/agreement.md"
+${{ github.event.repository.default_branch }}/cla/v3/agreement.md"
           # This branch must allow signature commits from GITHUB_TOKEN.
           branch: "cla-signatures"
           # Exact account names only; do not exempt arbitrary usernames containing "bot".
           allowlist: "jcook3701,cookscodeinc-bot,github-actions[bot],dependabot[bot]"
-          custom-pr-sign-comment: "I have read the teknic_motor_controller CLA v2.0 and I hereby sign the CLA"
+          custom-pr-sign-comment: "I have read the teknic_motor_controller CLA v3.0 and I hereby sign the CLA"
           create-file-commit-message: "chore(CLA): Create signature records."
           signed-commit-message: "chore(CLA): $contributorName has signed the CLA."
           lock-pullrequest-aftermerge: true
