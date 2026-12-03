@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: GPL-3.0-or-later
 // ROS 2 port of the original command-logging node. No motor actuation.
 #include "controller_config.h"
 

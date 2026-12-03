@@ -33,8 +33,11 @@ documentation remain available. SDK examples are build targets only; CI never
 executes them or connects to hardware. The experimental drive implementation
 was not built by the original controller and remains outside the active target.
 
-The MIT license applies to first-party project code only. Vendor source,
-manuals and examples retain their original notices and rights. No hardware
-operation or physical safety validation is claimed.
+The project's original first-party controller code is licensed under
+[GPL-3.0-or-later](LICENSE.md). Bundled vendor SDK source, manuals, examples,
+third-party libraries and historical contributions are excluded from this
+new license grant; their existing terms remain applicable. See
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). No hardware operation or
+physical safety validation is claimed.
 
 The legacy Linux SDK required two null-pointer comparison corrections for C++17 and bounded error-message resource path construction. Only lnkAccessLinux.cpp differs from the original vendor source. All vendor copyright notices are unchanged. Hardware use has not been validated.

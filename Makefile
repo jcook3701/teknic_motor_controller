@@ -1,7 +1,7 @@
 # Makefile for teknic_motor_controller
 #
 # SPDX-FileCopyrightText: Copyright (c) 2025-2026, Jared W. Cook
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: GPL-3.0-or-later
 # --------------------------------------------------
 # ⚙️ Environment Settings
 # --------------------------------------------------
@@ -68,7 +68,7 @@ PROJECT_SLUG := teknic_motor_controller
 DESCRIPTION := "ROS 2 interface for the Teknic motor controller."
 AUTHOR := "Jared W. Cook"
 EMAIL := jcook3701+github@gmail.com
-LICENSE := MIT
+LICENSE := GPL-3.0-or-later
 COPYRIGHT := "Copyright (c) 2025-2026, Jared W. Cook"
 VERSION := 1.0.0
 RELEASE := v$(VERSION)
