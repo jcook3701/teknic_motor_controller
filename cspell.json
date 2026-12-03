@@ -1,0 +1,30 @@
+{
+    "version": "0.2",
+    "language": "en",
+    "useGitignore": true,
+    "flagWords": [
+        "hte"
+    ],
+    "dictionaries": [
+        "bash",
+        "companies",
+        "css",
+        "public-licenses",
+        "docker",
+        "django",
+        "filetypes",
+        "git",
+        "html",
+        "javascript",
+        "misc",
+        "npm",
+        "python",
+        "python-common",
+        "rust",
+        "softwareTerms",
+        "typescript"
+    ],
+    "import": [
+        "https://raw.githubusercontent.com/cookscodeinc/cspell-dictionary/8b7b3a5b77e8bb524b236db62056b69adf8f5a15/cspell.json"
+    ]
+}

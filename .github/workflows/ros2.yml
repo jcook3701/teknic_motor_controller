@@ -1,0 +1,37 @@
+---
+name: ROS 2 build and tests
+on:
+  push:
+    branches: ["feat-*", "develop", "main"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  ros2-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Prepare isolated ROS 2 build image
+        run: |
+          mkdir -p "$RUNNER_TEMP/ros-build-context"
+          docker build -t teknic-ros2-smoke -f - "$RUNNER_TEMP/ros-build-context" <<'DOCKERFILE'
+          FROM ros:jazzy-ros-base@sha256:c7f97b40c5f31c00622bad14535a1fda6cc4d650f3c4c1b21e898cb68e68f75c
+          RUN apt-get update && apt-get install -y --no-install-recommends \
+              cmake ros-jazzy-ament-cmake ros-jazzy-ament-cmake-gtest \
+              ros-jazzy-rclcpp ros-jazzy-geometry-msgs ros-jazzy-launch-ros \
+              && rm -rf /var/lib/apt/lists/*
+          DOCKERFILE
+      - name: Build and test without hardware access
+        run: |
+          docker run --rm --network none \
+            --user "$(id -u):$(id -g)" --env HOME=/tmp \
+            --cap-drop=ALL --security-opt=no-new-privileges \
+            --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/ws" \
+            --workdir /ws teknic-ros2-smoke \
+            bash -e -c 'source /opt/ros/jazzy/setup.bash &&
+              colcon build --symlink-install &&
+              colcon test --return-code-on-test-failure &&
+              colcon test-result --verbose'
